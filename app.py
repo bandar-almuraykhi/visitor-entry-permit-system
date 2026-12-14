@@ -2,6 +2,7 @@
 from flask import Flask, jsonify
 from config import Config
 from routes.auth import auth_bp
+from routes.permits import permits_bp
 
 
 # Create a Flask Application
@@ -12,6 +13,7 @@ app.config.from_object(Config)
 
 # Register Authentication Blueprint
 app.register_blueprint(auth_bp)
+app.register_blueprint(permits_bp)
 
 
 # Home Route
