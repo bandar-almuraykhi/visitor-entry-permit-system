@@ -193,3 +193,144 @@ def create_permit():
     finally:
         cursor.close()
         connection.close()
+
+# Get Visitor Permits with Search and Status Filtering
+@permits_bp.route("", methods=["GET"])
+@role_required("visitor")
+def get_permits():
+
+    # Get Current Visitor ID
+    user_id = session["user_id"]
+
+    # Get Query Parameters
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip().upper()
+
+    # Define Valid Permit Statuses
+    valid_statuses = (
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "USED",
+        "EXPIRED"
+    )
+
+    # Validate Status Filter
+    if status and status not in valid_statuses:
+        return error_response("Invalid permit status.", 400)
+
+    # Connect to Database
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+
+        # Select Only the Current Visitor's Permits
+        query = """
+            SELECT *
+            FROM permits
+            WHERE user_id = %s
+        """
+
+        params = [user_id]
+
+        # Apply Search Filter
+        if search:
+            query += """
+                AND (
+                    full_name LIKE %s
+                    OR national_id LIKE %s
+                    OR company LIKE %s
+                    OR purpose LIKE %s
+                    OR permit_code LIKE %s
+                )
+            """
+
+            search_value = f"%{search}%"
+            params.extend([search_value] * 5)
+
+        # Apply Status Filter
+        if status:
+            query += " AND status = %s"
+            params.append(status)
+
+        # Order Permits from Newest to Oldest
+        query += " ORDER BY created_at DESC, id DESC"
+
+        # Execute Query
+        cursor.execute(query, tuple(params))
+        permits = cursor.fetchall()
+
+        # Format Date Fields
+        for permit in permits:
+            for field in (
+                "valid_from",
+                "valid_to",
+                "created_at",
+                "updated_at"
+            ):
+                if permit[field] is not None:
+                    permit[field] = permit[field].strftime(
+                        "%Y-%m-%d %H:%M:%S"
+                    )
+
+        # Return Visitor Permits
+        return success_response({
+            "count": len(permits),
+            "permits": permits
+        }, 200)
+
+    finally:
+        cursor.close()
+        connection.close()  
+
+# Get a Specific Permit by ID
+@permits_bp.route("/<int:permit_id>", methods=["GET"])
+@role_required("visitor")
+def get_permit(permit_id):
+
+    # Get Current Visitor ID
+    user_id = session["user_id"]
+
+    # Connect to Database
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+
+        # Find the Requested Permit
+        cursor.execute(
+            "SELECT * FROM permits WHERE id = %s",
+            (permit_id,)
+        )
+
+        permit = cursor.fetchone()
+
+        # Check if Permit Exists
+        if not permit:
+            return error_response("Permit not found.", 404)
+
+        # Check Permit Ownership
+        if permit["user_id"] != user_id:
+            return error_response("Access denied.", 403)
+
+        # Format Date Fields
+        for field in (
+            "valid_from",
+            "valid_to",
+            "created_at",
+            "updated_at"
+        ):
+            if permit[field] is not None:
+                permit[field] = permit[field].strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                )
+
+        # Return Permit Details
+        return success_response({
+            "permit": permit
+        }, 200)
+
+    finally:
+        cursor.close()
+        connection.close()        
