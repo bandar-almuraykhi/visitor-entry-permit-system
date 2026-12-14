@@ -1,6 +1,7 @@
 # Import Required Modules
 from flask import Flask, jsonify
 from config import Config
+from routes.auth import auth_bp
 
 
 # Create a Flask Application
@@ -8,6 +9,9 @@ app = Flask(__name__)
 
 # Load Application Configuration
 app.config.from_object(Config)
+
+# Register Authentication Blueprint
+app.register_blueprint(auth_bp)
 
 
 # Home Route
