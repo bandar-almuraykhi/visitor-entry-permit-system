@@ -5,6 +5,7 @@ from routes.auth import auth_bp
 from routes.permits import permits_bp
 from flask import request
 from utils import update_expired_permits
+from routes.admin import admin_bp
 
 
 # Create a Flask Application
@@ -16,6 +17,7 @@ app.config.from_object(Config)
 # Register Authentication Blueprint
 app.register_blueprint(auth_bp)
 app.register_blueprint(permits_bp)
+app.register_blueprint(admin_bp)
 
 # Update Expired Permits Before Related API Requests
 @app.before_request
