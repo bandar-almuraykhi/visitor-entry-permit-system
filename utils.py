@@ -1,6 +1,7 @@
 # Import Required Modules
 from functools import wraps
 from flask import jsonify, session
+from db import get_db_connection
 
 
 # Standard Success Response
@@ -51,3 +52,33 @@ def role_required(*roles):
         return wrapper
 
     return decorator
+
+# Update Expired Permit Statuses
+def update_expired_permits():
+
+    # Connect to Database
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+
+        # Mark Permits as Expired After Their Validity Period
+        cursor.execute(
+            """
+            UPDATE permits
+            SET status = 'EXPIRED'
+            WHERE valid_to <= NOW()
+            AND status != 'EXPIRED'
+            """
+        )
+
+        # Save Changes
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        connection.close()
