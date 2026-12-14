@@ -333,4 +333,189 @@ def get_permit(permit_id):
 
     finally:
         cursor.close()
-        connection.close()        
+        connection.close()  
+
+# Update an Existing Pending Permit
+@permits_bp.route("/<int:permit_id>", methods=["PUT"])
+@role_required("visitor")
+def update_permit(permit_id):
+
+    # Get Current Visitor ID
+    user_id = session["user_id"]
+
+    # Connect to Database
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True, buffered=True)
+
+    try:
+
+        # Lock Visitor Row to Prevent Concurrent Changes
+        cursor.execute(
+            "SELECT id FROM users WHERE id = %s FOR UPDATE",
+            (user_id,)
+        )
+
+        if not cursor.fetchone():
+            return error_response("User not found.", 404)
+
+        # Find and Lock the Requested Permit
+        cursor.execute(
+            "SELECT * FROM permits WHERE id = %s FOR UPDATE",
+            (permit_id,)
+        )
+
+        permit = cursor.fetchone()
+
+        # Check if Permit Exists
+        if not permit:
+            return error_response("Permit not found.", 404)
+
+        # Check Permit Ownership
+        if permit["user_id"] != user_id:
+            return error_response("Access denied.", 403)
+
+        # Allow Updates Only for Pending Permits
+        if permit["status"] != "PENDING":
+            return error_response(
+                "Only pending permits can be updated.", 409
+            )
+
+        # Prevent Updating Expired Permits
+        if permit["valid_to"] <= datetime.now():
+            return error_response("Permit has expired.", 409)
+
+        # Get and Validate JSON Data
+        data = request.get_json(silent=True)
+        validated_data, error = validate_permit_data(data)
+
+        if error:
+            return error_response(error, 400)
+
+        # Check for Overlapping Permits
+        if has_overlapping_permit(
+            cursor,
+            user_id,
+            validated_data["valid_from"],
+            validated_data["valid_to"],
+            exclude_id=permit_id
+        ):
+            return error_response(
+                "An overlapping permit already exists.", 409
+            )
+
+        # Update Permit Information
+        cursor.execute(
+            """
+            UPDATE permits
+            SET full_name = %s,
+                national_id = %s,
+                phone = %s,
+                company = %s,
+                purpose = %s,
+                valid_from = %s,
+                valid_to = %s
+            WHERE id = %s
+            """,
+            (
+                validated_data["full_name"],
+                validated_data["national_id"],
+                validated_data["phone"],
+                validated_data["company"],
+                validated_data["purpose"],
+                validated_data["valid_from"],
+                validated_data["valid_to"],
+                permit_id
+            )
+        )
+
+        # Save Changes
+        connection.commit()
+
+        # Return Successful Update Response
+        return success_response({
+            "message": "Permit updated successfully.",
+            "permit_id": permit_id,
+            "status": "PENDING"
+        }, 200)
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.rollback()
+        cursor.close()
+        connection.close()
+
+# Cancel an Existing Pending Permit
+@permits_bp.route("/<int:permit_id>", methods=["DELETE"])
+@role_required("visitor")
+def cancel_permit(permit_id):
+
+    # Get Current Visitor ID
+    user_id = session["user_id"]
+
+    # Connect to Database
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True, buffered=True)
+
+    try:
+
+        # Lock Visitor Row to Prevent Concurrent Changes
+        cursor.execute(
+            "SELECT id FROM users WHERE id = %s FOR UPDATE",
+            (user_id,)
+        )
+
+        if not cursor.fetchone():
+            return error_response("User not found.", 404)
+
+        # Find and Lock the Requested Permit
+        cursor.execute(
+            "SELECT * FROM permits WHERE id = %s FOR UPDATE",
+            (permit_id,)
+        )
+
+        permit = cursor.fetchone()
+
+        # Check if Permit Exists
+        if not permit:
+            return error_response("Permit not found.", 404)
+
+        # Check Permit Ownership
+        if permit["user_id"] != user_id:
+            return error_response("Access denied.", 403)
+
+        # Allow Cancellation Only for Pending Permits
+        if permit["status"] != "PENDING":
+            return error_response(
+                "Only pending permits can be cancelled.", 409
+            )
+
+        # Prevent Cancellation of Expired Permits
+        if permit["valid_to"] <= datetime.now():
+            return error_response("Permit has expired.", 409)
+
+        # Delete the Permit
+        cursor.execute(
+            "DELETE FROM permits WHERE id = %s",
+            (permit_id,)
+        )
+
+        # Save Changes
+        connection.commit()
+
+        # Return Successful Cancellation Response
+        return success_response({
+            "message": "Permit cancelled successfully.",
+            "permit_id": permit_id
+        }, 200)
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.rollback()
+        cursor.close()
+        connection.close()
