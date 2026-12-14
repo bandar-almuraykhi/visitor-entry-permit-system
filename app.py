@@ -7,6 +7,7 @@ from flask import request
 from utils import update_expired_permits
 from routes.admin import admin_bp
 from routes.entrance import entrance_bp
+from routes.reports import reports_bp
 
 
 # Create a Flask Application
@@ -20,6 +21,7 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(permits_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(entrance_bp)
+app.register_blueprint(reports_bp)
 
 # Update Expired Permits Before Related API Requests
 @app.before_request
