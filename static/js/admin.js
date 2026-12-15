@@ -342,3 +342,130 @@ function renderReport(tableId, report, columns) {
 
 // Load Reports When the Page Opens
 loadReports();
+
+// Get CSV Export Elements
+const exportsTableBody = document.getElementById("exportsTableBody");
+const exportCount = document.getElementById("exportCount");
+
+
+// Retrieve Previously Exported Files
+async function loadExports() {
+
+    try {
+
+        // Retrieve Exported Files from the API
+        const data = await apiRequest("/api/reports/exports");
+
+        // Display Export Count
+        exportCount.textContent = `Total Exported Files: ${data.count}`;
+
+        // Display Exported Files
+        renderExports(data.files);
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+    }
+}
+
+
+// Display Exported Files in the Table
+function renderExports(files) {
+
+    exportsTableBody.textContent = "";
+
+    // Handle Empty Results
+    if (files.length === 0) {
+
+        const row = exportsTableBody.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 3;
+        cell.textContent = "No exported files available.";
+
+        return;
+    }
+
+    // Display Exported File Information
+    files.forEach(function (file) {
+
+        const row = exportsTableBody.insertRow();
+
+        // File Name
+        const nameCell = row.insertCell();
+        nameCell.textContent = file.filename;
+
+        // Export Date
+        const dateCell = row.insertCell();
+        dateCell.textContent = file.created_at;
+
+        // Download Link
+        const downloadCell = row.insertCell();
+
+        const downloadLink = document.createElement("a");
+
+        downloadLink.href = file.download_url;
+        downloadLink.textContent = "Download";
+        downloadLink.className = "btn btn-primary";
+
+        downloadCell.appendChild(downloadLink);
+    });
+}
+
+
+// Load Exported Files When the Page Opens
+loadExports();
+
+// Export a Report as CSV
+async function exportReport(reportType) {
+
+    clearMessage();
+
+    try {
+
+        // Send CSV Export Request
+        const result = await apiRequest(
+            "/api/reports/export",
+            "POST",
+            {
+                report_type: reportType
+            }
+        );
+
+        // Display Success Message
+        showMessage(
+            `${result.message} File: ${result.filename}`,
+            "success"
+        );
+
+        // Refresh Exported Files
+        await loadExports();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+    }
+}
+
+
+// Handle Export CSV Buttons
+document.querySelectorAll(".export-btn").forEach(function (button) {
+
+    button.addEventListener("click", async function () {
+
+        // Get the Selected Report Type
+        const reportType = button.dataset.reportType;
+
+        // Prevent Repeated Clicks During Export
+        button.disabled = true;
+
+        try {
+
+            await exportReport(reportType);
+
+        } finally {
+
+            button.disabled = false;
+        }
+    });
+});

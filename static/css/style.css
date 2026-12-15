@@ -511,6 +511,44 @@ td .btn {
     background-color: #142b47;
 }
 
+/* Report Heading and Export Button */
+.report-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px 0 15px;
+}
+
+/* Report Heading */
+.report-heading h4 {
+    margin: 0;
+}
+
+/* Disabled Export Button */
+.export-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Exported Files Count */
+#exportCount {
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+/* Exported File Name */
+#exportsTableBody td:first-child {
+    overflow-wrap: anywhere;
+    min-width: 200px;
+}
+
+/* Download Button */
+#exportsTableBody .btn {
+    white-space: nowrap;
+}
+
 /* Responsive Design for Tablets */
 @media (max-width: 768px) {
 
