@@ -15,11 +15,23 @@ async function apiRequest(url, method = "GET", data = null) {
         options.body = JSON.stringify(data);
     }
 
-    // Send Request
-    const response = await fetch(url, options);
+    // Send Request and Handle Network Errors
+    let response;
 
-    // Read JSON Response
-    const result = await response.json();
+    try {
+        response = await fetch(url, options);
+    } catch (error) {
+        throw new Error("Unable to connect to the server. Please try again.");
+    }
+
+    // Read and Validate JSON Response
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("Invalid server response. Please try again.");
+    }
 
     // Handle API Errors
     if (!response.ok || !result.success) {
