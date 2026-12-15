@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Heading -->
+<section class="dashboard-heading">
+
+    <h2>Admin Dashboard</h2>
+
+    <p>Welcome, {{ session.get("full_name") }}</p>
+
+</section>
+
+<!-- Permit Management -->
+<section class="card">
+
+    <h3>Manage Permits</h3>
+
+    <!-- Search and Filter -->
+    <div class="filter-bar">
+
+        <input type="search" id="searchInput"
+               placeholder="Search permits...">
+
+        <select id="statusFilter">
+
+            <option value="">All Statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="USED">Used</option>
+            <option value="EXPIRED">Expired</option>
+
+        </select>
+
+        <button type="button" id="searchBtn"
+                class="btn btn-primary">Search</button>
+
+        <button type="button" id="resetFilterBtn"
+                class="btn btn-secondary">Reset</button>
+
+    </div>
+
+    <!-- Permit Count -->
+    <p id="permitCount"></p>
+
+    <!-- Permits Table -->
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>National ID</th>
+                    <th>Phone</th>
+                    <th>Company</th>
+                    <th>Purpose</th>
+                    <th>Valid From</th>
+                    <th>Valid To</th>
+                    <th>Status</th>
+                    <th>Permit Code</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="permitsTableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Reports Section -->
+<section class="card">
+
+    <h3>Reports and Statistics</h3>
+
+    <!-- Permits by Status -->
+    <h4>Permits by Status</h4>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Total Permits</th>
+                </tr>
+            </thead>
+
+            <tbody id="statusReportBody"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Visitors per Day -->
+    <h4>Visitors per Day</h4>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Total Visitors</th>
+                </tr>
+            </thead>
+
+            <tbody id="dailyReportBody"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Visitors per Company -->
+    <h4>Visitors per Company</h4>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Total Visitors</th>
+                </tr>
+            </thead>
+
+            <tbody id="companyReportBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+{% endblock %}

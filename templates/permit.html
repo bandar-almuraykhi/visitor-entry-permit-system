@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Approved Permit{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+<section class="dashboard-heading">
+
+    <h2>Approved Entry Permit</h2>
+
+    <p>View your approved permit and entry code.</p>
+
+    <a href="{{ url_for('pages.visitor') }}"
+       class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+
+</section>
+
+<!-- Approved Permit Details -->
+<section class="card" id="permitDetails"
+         data-permit-id="{{ permit_id }}" hidden>
+
+    <h3>Permit Information</h3>
+
+    <p><strong>Permit ID:</strong> <span id="detailId"></span></p>
+
+    <p><strong>Full Name:</strong> <span id="detailName"></span></p>
+
+    <p><strong>National ID:</strong> <span id="detailNationalId"></span></p>
+
+    <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+
+    <p><strong>Company:</strong> <span id="detailCompany"></span></p>
+
+    <p><strong>Purpose:</strong> <span id="detailPurpose"></span></p>
+
+    <p><strong>Valid From:</strong> <span id="detailValidFrom"></span></p>
+
+    <p><strong>Valid To:</strong> <span id="detailValidTo"></span></p>
+
+    <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+
+    <!-- Permit Code -->
+    <div class="permit-code-box">
+
+        <h3>Permit Code</h3>
+
+        <p id="detailCode" class="permit-code"></p>
+
+        <p>Present this code to the security guard upon arrival.</p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/permit.js') }}"></script>
+
+{% endblock %}
