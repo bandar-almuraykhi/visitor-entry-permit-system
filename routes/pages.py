@@ -1,7 +1,8 @@
 # Import Required Components
 from functools import wraps
 from flask import Blueprint, render_template, session, redirect, url_for, abort
-
+from db import get_db_connection
+from utils import update_expired_permits
 # Create Pages Blueprint
 pages_bp = Blueprint("pages", __name__)
 
@@ -92,4 +93,43 @@ def security():
 @page_role_required("visitor")
 def permit(permit_id):
 
-    return render_template("permit.html", permit_id=permit_id)
+    # Update Expired Permits
+    update_expired_permits()
+
+    # Connect to the Database
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+
+        # Retrieve Permit Information
+        cursor.execute("""
+            SELECT user_id, status
+            FROM permits
+            WHERE id = %s
+        """, (permit_id,))
+
+        permit = cursor.fetchone()
+
+        # Check if the Permit Exists
+        if not permit:
+            abort(404)
+
+        # Validate Permit Ownership
+        if permit["user_id"] != session["user_id"]:
+            abort(403)
+
+        # Validate Permit Status
+        if permit["status"] != "APPROVED":
+            abort(409)
+
+        # Display Approved Permit Page
+        return render_template(
+            "permit.html",
+            permit_id=permit_id
+        )
+
+    finally:
+
+        cursor.close()
+        connection.close()
