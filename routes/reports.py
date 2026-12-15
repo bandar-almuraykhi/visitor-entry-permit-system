@@ -164,6 +164,17 @@ def visitors_per_company():
         "report": report
     }, 200)
 
+# Protect CSV Values from Formula Injection
+def sanitize_csv_value(value):
+
+    if isinstance(value, str):
+        if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(
+            ("=", "+", "-", "@")
+        ):
+            return "'" + value
+
+    return value
+
 # Export Report as CSV
 @reports_bp.route("/export", methods=["POST"])
 @role_required("admin")
@@ -206,7 +217,15 @@ def export_report():
     with file_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(report)
+
+        # Write Sanitized Report Rows
+        for row in report:
+            safe_row = {
+                key: sanitize_csv_value(value)
+                for key, value in row.items()
+            }
+
+            writer.writerow(safe_row)
 
     # Return Export Information
     return success_response({
@@ -230,7 +249,17 @@ def list_exports():
         # Retrieve CSV Files
         for file_path in EXPORT_DIR.glob("*.csv"):
 
-            if not file_path.is_file():
+            # Skip Invalid Files and Symbolic Links
+            if not file_path.is_file() or file_path.is_symlink():
+                continue
+
+            # Validate Exported Filename
+            pattern = (
+                r"(permits_by_status|visitors_per_day|visitors_per_company)"
+                r"_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6}\.csv"
+            )
+
+            if not re.fullmatch(pattern, file_path.name):
                 continue
 
             # Get File Creation Date

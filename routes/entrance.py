@@ -27,6 +27,10 @@ def verify_permit():
 
     permit_code = permit_code.strip()
 
+    # Validate Permit Code Length
+    if len(permit_code) > 50:
+        return error_response("Permit code is too long.", 400)
+
     # Connect to Database
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
@@ -102,6 +106,9 @@ def register_entry():
         return error_response("Permit code is required.", 400)
 
     permit_code = permit_code.strip()
+    # Validate Permit Code Length
+    if len(permit_code) > 50:
+        return error_response("Permit code is too long.", 400)
 
     # Connect to Database
     connection = get_db_connection()
@@ -212,6 +219,9 @@ def register_exit():
         return error_response("Permit code is required.", 400)
 
     permit_code = permit_code.strip()
+    # Validate Permit Code Length
+    if len(permit_code) > 50:
+        return error_response("Permit code is too long.", 400)
 
     # Connect to Database
     connection = get_db_connection()
