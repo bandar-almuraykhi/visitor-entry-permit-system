@@ -549,6 +549,74 @@ td .btn {
     white-space: nowrap;
 }
 
+/* Statistics Cards Grid */
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Statistics Card */
+.stat-card {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    border-top: 4px solid #1e3a5f;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Statistics Card Heading */
+.stat-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #475569;
+}
+
+/* Statistics Card Number */
+.stat-card p {
+    margin: 0;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Total Permits */
+.stat-total {
+    border-top-color: #1e3a5f;
+    color: #1e3a5f;
+}
+
+/* Pending Permits */
+.stat-pending {
+    border-top-color: #d97706;
+    color: #d97706;
+}
+
+/* Approved Permits */
+.stat-approved {
+    border-top-color: #15803d;
+    color: #15803d;
+}
+
+/* Rejected Permits */
+.stat-rejected {
+    border-top-color: #dc2626;
+    color: #dc2626;
+}
+
+/* Used Permits */
+.stat-used {
+    border-top-color: #2563eb;
+    color: #2563eb;
+}
+
+/* Expired Permits */
+.stat-expired {
+    border-top-color: #64748b;
+    color: #64748b;
+}
+
 /* Responsive Design for Tablets */
 @media (max-width: 768px) {
 

@@ -42,6 +42,13 @@ async function verifyPermit() {
         return;
     }
 
+        // Validate Permit Code Length
+    if (code.length > 50) {
+
+        showMessage("Permit code is too long.", "error");
+        return;
+    }
+
     try {
 
         // Send Verification Request
@@ -108,6 +115,13 @@ entryBtn.addEventListener("click", async function () {
         return;
     }
 
+        // Validate Permit Code Length
+    if (code.length > 50) {
+
+        showMessage("Permit code is too long.", "error");
+        return;
+    }
+
     // Confirm Visitor Entry
     if (!window.confirm("Confirm visitor entry?")) {
         return;
@@ -150,6 +164,13 @@ exitBtn.addEventListener("click", async function () {
     if (!code) {
 
         showMessage("Permit code is required.", "error");
+        return;
+    }
+
+        // Validate Permit Code Length
+    if (code.length > 50) {
+
+        showMessage("Permit code is too long.", "error");
         return;
     }
 

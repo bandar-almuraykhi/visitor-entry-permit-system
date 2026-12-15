@@ -241,6 +241,13 @@ async function rejectPermit(permitId) {
         return;
     }
 
+        // Validate Rejection Reason Length
+    if (reason.trim().length > 5000) {
+
+        showMessage("Rejection reason is too long.", "error");
+        return;
+    }
+
     try {
 
         // Send Rejection Request
@@ -267,6 +274,37 @@ async function rejectPermit(permitId) {
     }
 }
 
+// Update Permit Statistics Cards
+function updateStatistics(report) {
+
+    // Initialize Total Permits
+    let totalPermits = 0;
+
+    // Map Permit Statuses to Statistics Elements
+    const statusElements = {
+        PENDING: "pendingStat",
+        APPROVED: "approvedStat",
+        REJECTED: "rejectedStat",
+        USED: "usedStat",
+        EXPIRED: "expiredStat"
+    };
+
+    // Update Each Status Count
+    report.forEach(function (item) {
+
+        totalPermits += Number(item.total);
+
+        const elementId = statusElements[item.status];
+
+        if (elementId) {
+            document.getElementById(elementId).textContent = item.total;
+        }
+    });
+
+    // Update Total Permits
+    document.getElementById("totalStat").textContent = totalPermits;
+}
+
 // Retrieve Admin Reports
 async function loadReports() {
 
@@ -274,6 +312,9 @@ async function loadReports() {
 
         // Retrieve Permits by Status
         const statusData = await apiRequest("/api/reports/status");
+
+        // Update Statistics Cards
+updateStatistics(statusData.report);
 
         renderReport(
             "statusReportBody",
