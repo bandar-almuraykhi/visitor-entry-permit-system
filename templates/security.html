@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Security Guard Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Heading -->
+<section class="dashboard-heading">
+
+    <h2>Security Guard Dashboard</h2>
+
+    <p>Welcome, {{ session.get("full_name") }}</p>
+
+    <p>Verify permits and manage visitor entry and exit.</p>
+
+</section>
+
+<!-- Permit Verification -->
+<section class="card">
+
+    <h3>Verify Permit</h3>
+
+    <form id="verifyForm">
+
+        <div class="form-group">
+
+            <label for="permitCode">Permit Code</label>
+
+            <input type="text" id="permitCode"
+                   placeholder="Enter permit code"
+                   maxlength="50" required>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Verify Permit
+            </button>
+
+            <button type="button" id="clearBtn"
+                    class="btn btn-secondary">
+                Clear
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+<!-- Permit Details -->
+<section class="card" id="permitDetails" hidden>
+
+    <h3>Permit Details</h3>
+
+    <p><strong>Permit ID:</strong> <span id="detailId"></span></p>
+
+    <p><strong>Full Name:</strong> <span id="detailName"></span></p>
+
+    <p><strong>National ID:</strong> <span id="detailNationalId"></span></p>
+
+    <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+
+    <p><strong>Company:</strong> <span id="detailCompany"></span></p>
+
+    <p><strong>Purpose:</strong> <span id="detailPurpose"></span></p>
+
+    <p><strong>Valid From:</strong> <span id="detailValidFrom"></span></p>
+
+    <p><strong>Valid To:</strong> <span id="detailValidTo"></span></p>
+
+    <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+
+    <p><strong>Permit Code:</strong> <span id="detailCode"></span></p>
+
+</section>
+
+<!-- Entry and Exit Management -->
+<section class="card">
+
+    <h3>Entry and Exit Management</h3>
+
+    <div class="form-actions">
+
+        <button type="button" id="entryBtn"
+                class="btn btn-success">
+            Register Entry
+        </button>
+
+        <button type="button" id="exitBtn"
+                class="btn btn-danger">
+            Register Exit
+        </button>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/security.js') }}"></script>
+
+{% endblock %}
