@@ -38,6 +38,14 @@ async function loadPermit() {
         document.getElementById("detailStatus").textContent = permit.status;
         document.getElementById("detailCode").textContent = permit.permit_code;
 
+        // Display the Permit QR Code
+document.getElementById("permitQrImage").src =
+    `/api/permits/${permitId}/qr`;
+
+// Set the QR Code Download Link
+document.getElementById("downloadQrBtn").href =
+    `/api/permits/${permitId}/qr?download=1`;
+    
         // Show Permit Details
         permitDetails.hidden = false;
 

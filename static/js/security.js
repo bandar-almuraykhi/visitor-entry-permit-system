@@ -180,3 +180,65 @@ exitBtn.addEventListener("click", async function () {
         showMessage(error.message, "error");
     }
 });
+
+// Get QR Code Scanner Elements
+const qrFile = document.getElementById("qrFile");
+
+// Handle QR Code Image Upload
+qrFile.addEventListener("change", async function () {
+
+    clearMessage();
+
+    // Clear Previous Permit Information
+    permitDetails.hidden = true;
+    permitCode.value = "";
+
+    // Get the Selected Image
+    const file = qrFile.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    // Check if the QR Code Library Is Available
+    if (typeof Html5Qrcode === "undefined") {
+
+        showMessage(
+            "QR scanner is unavailable. Please enter the permit code manually.",
+            "error"
+        );
+
+        qrFile.value = "";
+        return;
+    }
+
+    qrFile.disabled = true;
+
+    try {
+
+        // Initialize QR Code Scanner
+        const qrScanner = new Html5Qrcode("qrReader");
+
+        // Read the QR Code from the Uploaded Image
+        const decodedText = await qrScanner.scanFile(file, false);
+
+        // Set the Scanned Permit Code
+        permitCode.value = decodedText.trim();
+
+        // Automatically Verify the Permit
+        await verifyPermit();
+
+    } catch (error) {
+
+        showMessage(
+            "Unable to read the QR code. Please upload a valid QR code image.",
+            "error"
+        );
+
+    } finally {
+
+        // Reset the File Input
+        qrFile.value = "";
+        qrFile.disabled = false;
+    }
+});
