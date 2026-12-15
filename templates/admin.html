@@ -84,7 +84,16 @@
     <h3>Reports and Statistics</h3>
 
     <!-- Permits by Status -->
+   <div class="report-heading">
+
     <h4>Permits by Status</h4>
+
+    <button type="button" class="btn btn-primary export-btn"
+            data-report-type="permits_by_status">
+        Export CSV
+    </button>
+
+</div>
 
     <div class="table-container">
 
@@ -104,7 +113,16 @@
     </div>
 
     <!-- Visitors per Day -->
+    <div class="report-heading">
+
     <h4>Visitors per Day</h4>
+
+    <button type="button" class="btn btn-primary export-btn"
+            data-report-type="visitors_per_day">
+        Export CSV
+    </button>
+
+</div>
 
     <div class="table-container">
 
@@ -124,7 +142,16 @@
     </div>
 
     <!-- Visitors per Company -->
+    <div class="report-heading">
+
     <h4>Visitors per Company</h4>
+
+    <button type="button" class="btn btn-primary export-btn"
+            data-report-type="visitors_per_company">
+        Export CSV
+    </button>
+
+</div>
 
     <div class="table-container">
 
@@ -138,6 +165,33 @@
             </thead>
 
             <tbody id="companyReportBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Previously Exported Files -->
+<section class="card">
+
+    <h3>Previously Exported Files</h3>
+
+    <p id="exportCount"></p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Export Date</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+
+            <tbody id="exportsTableBody"></tbody>
 
         </table>
 
