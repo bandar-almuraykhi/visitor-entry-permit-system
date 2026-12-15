@@ -10,6 +10,8 @@ from routes.entrance import entrance_bp
 from routes.reports import reports_bp
 from routes.pages import pages_bp
 from flask import redirect, url_for
+from werkzeug.exceptions import HTTPException
+from utils import error_response
 
 
 # Create a Flask Application
@@ -38,6 +40,18 @@ def check_expired_permits():
     )):
         update_expired_permits()
 
+# Handle HTTP Errors for API Requests
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+
+    if request.path.startswith("/api/"):
+        if error.code == 500:
+            return error_response("Internal server error.", 500)
+
+        return error_response(error.description, error.code)
+
+    return error
+
 # Home Route
 @app.route("/", methods=["GET"])
 def home():
@@ -46,4 +60,4 @@ def home():
 
 # Run the Application
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
