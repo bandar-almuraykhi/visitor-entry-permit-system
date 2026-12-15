@@ -456,6 +456,32 @@ td .btn {
     letter-spacing: 2px;
 }
 
+/* QR Code Section */
+.qr-code-section {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+/* QR Code Image */
+.qr-code-image {
+    display: block;
+    width: 250px;
+    max-width: 100%;
+    height: auto;
+    margin: 15px auto;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* QR Code Download Button */
+#downloadQrBtn {
+    margin-top: 15px;
+}
+
 /* Responsive Design for Tablets */
 @media (max-width: 768px) {
 
