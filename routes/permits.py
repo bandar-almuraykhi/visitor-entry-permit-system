@@ -1,8 +1,11 @@
 # Import Required Components
 from datetime import datetime
-from flask import Blueprint, request, session
+from flask import Blueprint, request, session, send_file
 from db import get_db_connection
 from utils import success_response, error_response, role_required
+# QR Code Libraries
+import qrcode
+from io import BytesIO
 
 
 # Create Permits Blueprint
@@ -519,3 +522,64 @@ def cancel_permit(permit_id):
         connection.rollback()
         cursor.close()
         connection.close()
+
+# GET - Generate QR Code for an Approved Permit
+@permits_bp.route("/<int:permit_id>/qr", methods=["GET"])
+@role_required("visitor", "admin")
+def generate_permit_qr(permit_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        # Retrieve the Requested Permit
+        cursor.execute("""
+            SELECT id, user_id, status, permit_code
+            FROM permits
+            WHERE id = %s
+        """, (permit_id,))
+
+        permit = cursor.fetchone()
+
+        # Check if the Permit Exists
+        if not permit:
+            return error_response("Permit not found.", 404)
+
+        # Validate Permit Ownership for Visitors
+        if session.get("role") == "visitor":
+            if permit["user_id"] != session["user_id"]:
+                return error_response("Access denied.", 403)
+
+        # Allow QR Codes Only for Approved Permits
+        if permit["status"] != "APPROVED" or not permit["permit_code"]:
+            return error_response(
+                "QR codes are only available for approved permits.", 409
+            )
+
+        # Generate QR Code Using the Permit Code
+        qr_image = qrcode.make(permit["permit_code"])
+
+        # Save the QR Code Image in Memory
+        image_buffer = BytesIO()
+        qr_image.save(image_buffer, format="PNG")
+        image_buffer.seek(0)
+
+        # Check if the User Requested a Download
+        download = request.args.get("download") == "1"
+
+        # Return the QR Code Image
+        response = send_file(
+            image_buffer,
+            mimetype="image/png",
+            as_attachment=download,
+            download_name=f"permit-{permit_id}-qr.png"
+        )
+
+        # Prevent Caching of Permit QR Codes
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
+    finally:
+        cursor.close()
+        connection.close()        
