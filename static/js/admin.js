@@ -241,6 +241,13 @@ async function rejectPermit(permitId) {
         return;
     }
 
+        // Validate Rejection Reason Length
+    if (reason.trim().length > 5000) {
+
+        showMessage("Rejection reason is too long.", "error");
+        return;
+    }
+
     try {
 
         // Send Rejection Request
