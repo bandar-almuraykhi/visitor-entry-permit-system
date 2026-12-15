@@ -1,11 +1,25 @@
 # Import Required Components
-from flask import Blueprint
+from flask import Blueprint, request, send_from_directory
 from db import get_db_connection
-from utils import success_response, role_required
+from utils import success_response, error_response, role_required
+# CSV Export Libraries
+import csv
+import re
+from pathlib import Path
+from datetime import datetime
 
 # Create Reports Blueprint
 reports_bp = Blueprint("reports", __name__, url_prefix="/api/reports")
 
+# Configure CSV Export Directory
+EXPORT_DIR = Path(__file__).resolve().parent.parent / "exports"
+
+# Supported Report Types
+REPORT_TYPES = (
+    "permits_by_status",
+    "visitors_per_day",
+    "visitors_per_company"
+)
 
 # Retrieve Permits by Status Report
 def get_status_report():
@@ -149,3 +163,121 @@ def visitors_per_company():
     return success_response({
         "report": report
     }, 200)
+
+# Export Report as CSV
+@reports_bp.route("/export", methods=["POST"])
+@role_required("admin")
+def export_report():
+
+    # Get the Requested Report Type
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return error_response("Invalid JSON data.", 400)
+
+    report_type = data.get("report_type")
+
+    # Validate Report Type
+    if report_type not in REPORT_TYPES:
+        return error_response("Invalid report type.", 400)
+
+    # Reuse Existing Report Functions
+    if report_type == "permits_by_status":
+        report = get_status_report()
+        fieldnames = ["status", "total"]
+
+    elif report_type == "visitors_per_day":
+        report = get_daily_report()
+        fieldnames = ["visit_date", "total_visitors"]
+
+    else:
+        report = get_company_report()
+        fieldnames = ["company", "total_visitors"]
+
+    # Create the Export Directory
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Generate a Unique Timestamped Filename
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
+    filename = f"{report_type}_{timestamp}.csv"
+    file_path = EXPORT_DIR / filename
+
+    # Write Report Data to CSV
+    with file_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(report)
+
+    # Return Export Information
+    return success_response({
+        "message": "Report exported successfully.",
+        "filename": filename,
+        "report_type": report_type,
+        "download_url": f"/api/reports/exports/{filename}"
+    }, 201)
+
+# List Previously Exported CSV Files
+@reports_bp.route("/exports", methods=["GET"])
+@role_required("admin")
+def list_exports():
+
+    # Store Exported File Information
+    files = []
+
+    # Check if the Export Directory Exists
+    if EXPORT_DIR.exists():
+
+        # Retrieve CSV Files
+        for file_path in EXPORT_DIR.glob("*.csv"):
+
+            if not file_path.is_file():
+                continue
+
+            # Get File Creation Date
+            created_at = datetime.fromtimestamp(
+                file_path.stat().st_mtime
+            ).strftime("%Y-%m-%d %H:%M:%S")
+
+            # Add File Information
+            files.append({
+                "filename": file_path.name,
+                "created_at": created_at,
+                "download_url": f"/api/reports/exports/{file_path.name}"
+            })
+
+    # Sort Files from Newest to Oldest
+    files.sort(key=lambda file: file["created_at"], reverse=True)
+
+    # Return Exported Files
+    return success_response({
+        "count": len(files),
+        "files": files
+    }, 200)
+
+# Download an Exported CSV File
+@reports_bp.route("/exports/<path:filename>", methods=["GET"])
+@role_required("admin")
+def download_export(filename):
+
+    # Validate the Filename
+    pattern = (
+        r"(permits_by_status|visitors_per_day|visitors_per_company)"
+        r"_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6}\.csv"
+    )
+
+    if not re.fullmatch(pattern, filename):
+        return error_response("Invalid filename.", 400)
+
+    # Check if the File Exists
+    file_path = EXPORT_DIR / filename
+
+    if not file_path.is_file() or file_path.is_symlink():
+        return error_response("Exported file not found.", 404)
+
+    # Download the CSV File Securely
+    return send_from_directory(
+        EXPORT_DIR,
+        filename,
+        as_attachment=True,
+        mimetype="text/csv"
+    )
