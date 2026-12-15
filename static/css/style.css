@@ -482,6 +482,35 @@ td .btn {
     margin-top: 15px;
 }
 
+/* QR Code Scanner Section */
+.qr-scanner-section {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+/* QR Code File Input */
+#qrFile {
+    max-width: 500px;
+    cursor: pointer;
+}
+
+/* QR Code File Selection Button */
+#qrFile::file-selector-button {
+    background-color: #1e3a5f;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    margin-right: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#qrFile::file-selector-button:hover {
+    background-color: #142b47;
+}
+
 /* Responsive Design for Tablets */
 @media (max-width: 768px) {
 
@@ -538,6 +567,8 @@ td .btn {
         font-size: 19px;
     }
 }
+
+
 
 
 /* Responsive Design for Mobile Devices */

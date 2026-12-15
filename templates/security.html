@@ -47,6 +47,26 @@
 
     </form>
 
+    <!-- QR Code Scanner -->
+<div class="qr-scanner-section">
+
+    <h3>Scan QR Code</h3>
+
+    <p>Upload a QR code image to automatically verify the permit.</p>
+
+    <div class="form-group">
+
+        <label for="qrFile">QR Code Image</label>
+
+        <input type="file" id="qrFile" accept="image/*">
+
+    </div>
+
+    <!-- QR Code Reader -->
+    <div id="qrReader" hidden></div>
+
+</div>
+
 </section>
 
 <!-- Permit Details -->
@@ -101,6 +121,10 @@
 
 {% block scripts %}
 
+<!-- QR Code Scanner Library -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<!-- Security Dashboard JavaScript -->
 <script src="{{ url_for('static', filename='js/security.js') }}"></script>
 
 {% endblock %}
