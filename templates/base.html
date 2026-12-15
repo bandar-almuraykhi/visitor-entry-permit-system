@@ -25,7 +25,7 @@
             <nav class="navigation">
                 <span>{{ session.get('full_name') }}</span>
                 <span class="user-role">{{ session.get('role') | replace('_', ' ') | title }}</span>
-                <button id="logoutBtn" type="button">Logout</button>
+                <button id="logoutBtn" type="button" class="btn btn-danger">Logout</button>
             </nav>
             {% endif %}
 
