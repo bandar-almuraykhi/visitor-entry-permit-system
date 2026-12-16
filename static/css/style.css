@@ -1,0 +1,730 @@
+/* Global Variables */
+:root {
+    --primary-color: #1e3a5f;
+    --secondary-color: #64748b;
+    --success-color: #15803d;
+    --danger-color: #dc2626;
+    --background-color: #f1f5f9;
+    --text-color: #1e293b;
+    --border-color: #cbd5e1;
+    --white-color: #ffffff;
+}
+
+/* Global Box Sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* Body Styling */
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hidden Elements */
+[hidden] {
+    display: none !important;
+}
+
+/* Main Container */
+.container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 0;
+    flex: 1;
+}
+
+/* Heading Styling */
+h1, h2, h3, h4 {
+    margin-top: 0;
+    line-height: 1.4;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+h2 {
+    font-size: 28px;
+    color: var(--primary-color);
+}
+
+h3 {
+    font-size: 21px;
+    color: var(--primary-color);
+}
+
+h4 {
+    font-size: 18px;
+}
+
+/* Header Styling */
+.main-header {
+    background-color: var(--primary-color);
+    color: var(--white-color);
+    padding: 18px 0;
+}
+
+/* Header Container */
+.header-container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.main-header h1 {
+    margin: 0;
+}
+
+/* Navigation Styling */
+.navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* User Role */
+.user-role {
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 5px 12px;
+    border-radius: 6px;
+    text-transform: capitalize;
+}
+
+/* Footer Styling */
+.main-footer {
+    background-color: var(--primary-color);
+    color: var(--white-color);
+    text-align: center;
+    padding: 15px;
+}
+
+.main-footer p {
+    margin: 0;
+}
+
+/* Dashboard Heading */
+.dashboard-heading {
+    margin-bottom: 25px;
+}
+
+/* Card Styling */
+.card {
+    background-color: var(--white-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Authentication Section */
+.auth-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 65vh;
+}
+
+/* Authentication Card */
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--white-color);
+    padding: 35px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h2 {
+    text-align: center;
+}
+
+.auth-card a {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 18px;
+}
+
+/* Form Labels */
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+/* Form Inputs */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--white-color);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+/* Input Focus */
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+    border-color: var(--primary-color);
+}
+
+/* Textarea Styling */
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Base Button Styling */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Primary Button */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: var(--white-color);
+}
+
+.btn-primary:hover {
+    background-color: #142b47;
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background-color: var(--secondary-color);
+    color: var(--white-color);
+}
+
+.btn-secondary:hover {
+    background-color: #475569;
+}
+
+/* Success Button */
+.btn-success {
+    background-color: var(--success-color);
+    color: var(--white-color);
+}
+
+.btn-success:hover {
+    background-color: #166534;
+}
+
+/* Danger Button */
+.btn-danger {
+    background-color: var(--danger-color);
+    color: var(--white-color);
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+
+/* Disabled Buttons */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Authentication Buttons */
+.auth-card button[type="submit"] {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Search and Filter Bar */
+.filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.filter-bar input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-bar select {
+    width: auto;
+    min-width: 150px;
+}
+
+/* Table Container */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* Table Cells */
+th, td {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+    vertical-align: middle;
+}
+
+/* Table Header */
+th {
+    background-color: var(--primary-color);
+    color: var(--white-color);
+    white-space: nowrap;
+}
+
+/* Alternating Table Rows */
+tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+/* Table Row Hover */
+tbody tr:hover {
+    background-color: #eaf0f7;
+}
+
+/* Table Action Buttons */
+td .btn {
+    margin: 3px;
+    white-space: nowrap;
+}
+
+/* Permit Count */
+#permitCount {
+    font-weight: bold;
+    color: var(--secondary-color);
+}
+
+/* Base Status Badge */
+.status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Pending Status */
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Approved Status */
+.status-approved {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Rejected Status */
+.status-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Used Status */
+.status-used {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* Expired Status */
+.status-expired {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+/* Base Message Styling */
+.message {
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* Success Message */
+.message.success {
+    background-color: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+/* Error Message */
+.message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+/* Permit Details */
+#permitDetails p {
+    padding: 8px 0;
+    margin: 0;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+#permitDetails strong {
+    color: var(--primary-color);
+}
+
+/* Permit Code Box */
+.permit-code-box {
+    background-color: #eff6ff;
+    border: 2px dashed var(--primary-color);
+    border-radius: 10px;
+    padding: 25px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+/* Permit Code */
+.permit-code {
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    overflow-wrap: anywhere;
+}
+
+#permitDetails .permit-code-box p {
+    border-bottom: none;
+}
+
+/* Security Guard Permit Input */
+#permitCode {
+    max-width: 500px;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+/* QR Code Section */
+.qr-code-section {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+/* QR Code Image */
+.qr-code-image {
+    display: block;
+    width: 250px;
+    max-width: 100%;
+    height: auto;
+    margin: 15px auto;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* QR Code Download Button */
+#downloadQrBtn {
+    margin-top: 15px;
+}
+
+/* QR Code Scanner Section */
+.qr-scanner-section {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+/* QR Code File Input */
+#qrFile {
+    max-width: 500px;
+    cursor: pointer;
+}
+
+/* QR Code File Selection Button */
+#qrFile::file-selector-button {
+    background-color: #1e3a5f;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    margin-right: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#qrFile::file-selector-button:hover {
+    background-color: #142b47;
+}
+
+/* Report Heading and Export Button */
+.report-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px 0 15px;
+}
+
+/* Report Heading */
+.report-heading h4 {
+    margin: 0;
+}
+
+/* Disabled Export Button */
+.export-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Exported Files Count */
+#exportCount {
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+/* Exported File Name */
+#exportsTableBody td:first-child {
+    overflow-wrap: anywhere;
+    min-width: 200px;
+}
+
+/* Download Button */
+#exportsTableBody .btn {
+    white-space: nowrap;
+}
+
+/* Statistics Cards Grid */
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Statistics Card */
+.stat-card {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    border-top: 4px solid #1e3a5f;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Statistics Card Heading */
+.stat-card h4 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #475569;
+}
+
+/* Statistics Card Number */
+.stat-card p {
+    margin: 0;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Total Permits */
+.stat-total {
+    border-top-color: #1e3a5f;
+    color: #1e3a5f;
+}
+
+/* Pending Permits */
+.stat-pending {
+    border-top-color: #d97706;
+    color: #d97706;
+}
+
+/* Approved Permits */
+.stat-approved {
+    border-top-color: #15803d;
+    color: #15803d;
+}
+
+/* Rejected Permits */
+.stat-rejected {
+    border-top-color: #dc2626;
+    color: #dc2626;
+}
+
+/* Used Permits */
+.stat-used {
+    border-top-color: #2563eb;
+    color: #2563eb;
+}
+
+/* Expired Permits */
+.stat-expired {
+    border-top-color: #64748b;
+    color: #64748b;
+}
+
+/* Responsive Design for Tablets */
+@media (max-width: 768px) {
+
+    /* Header Layout */
+    .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .navigation {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    /* Container Spacing */
+    .container {
+        width: 94%;
+        padding: 20px 0;
+    }
+
+    /* Card Spacing */
+    .card {
+        padding: 18px;
+    }
+
+    /* Single Column Form */
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* Search and Filter Layout */
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Heading Sizes */
+    h1 {
+        font-size: 20px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    h3 {
+        font-size: 19px;
+    }
+}
+
+
+
+
+/* Responsive Design for Mobile Devices */
+@media (max-width: 480px) {
+
+    /* Authentication Card */
+    .auth-card {
+        padding: 20px;
+    }
+
+    /* Navigation Layout */
+    .navigation {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Card Spacing */
+    .card {
+        padding: 15px;
+    }
+
+    /* Form Action Buttons */
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    /* Table Cell Spacing */
+    th, td {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    /* Permit Code Box */
+    .permit-code-box {
+        padding: 15px;
+    }
+
+    .permit-code {
+        font-size: 22px;
+        letter-spacing: 1px;
+    }
+
+    /* Message Styling */
+    .message {
+        padding: 12px;
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page Title -->
+    <title>{% block title %}Visitor Entry Permit System{% endblock %}</title>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+
+            <h1>Visitor Entry Permit System</h1>
+
+            <!-- User Navigation -->
+            {% if session.get('user_id') %}
+            <nav class="navigation">
+                <span>{{ session.get('full_name') }}</span>
+                <span class="user-role">{{ session.get('role') | replace('_', ' ') | title }}</span>
+                <button id="logoutBtn" type="button" class="btn btn-danger">Logout</button>
+            </nav>
+            {% endif %}
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <!-- Success and Error Messages -->
+        <div id="message" role="status" aria-live="polite" hidden></div>
+
+        <!-- Page Content -->
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <p>&copy; 2026 Visitor Entry Permit System</p>
+    </footer>
+
+    <!-- Shared JavaScript -->
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+
+    <!-- Page-Specific JavaScript -->
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

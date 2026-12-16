@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Visitor Dashboard | Visitor Entry Permit System{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Heading -->
+<section class="dashboard-heading">
+    <h2>Visitor Dashboard</h2>
+    <p>Welcome, {{ session.get('full_name') }}!</p>
+    <p>Create and manage your entry permits.</p>
+</section>
+
+<!-- Permit Form Section -->
+<section class="card">
+
+    <h3 id="formTitle">Create New Permit</h3>
+
+    <form id="permitForm">
+
+        <!-- Permit ID for Editing -->
+        <input type="hidden" id="permitId">
+
+        <div class="form-grid">
+
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName"
+                       maxlength="100" required>
+            </div>
+
+            <!-- National ID -->
+            <div class="form-group">
+                <label for="nationalId">National ID</label>
+                <input type="text" id="nationalId"
+                       maxlength="30" required>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone"
+                       maxlength="20" required>
+            </div>
+
+            <!-- Company -->
+            <div class="form-group">
+                <label for="company">Company</label>
+                <input type="text" id="company"
+                       maxlength="100" required>
+            </div>
+
+            <!-- Valid From -->
+            <div class="form-group">
+                <label for="validFrom">Valid From</label>
+                <input type="datetime-local"
+                       id="validFrom" required>
+            </div>
+
+            <!-- Valid To -->
+            <div class="form-group">
+                <label for="validTo">Valid To</label>
+                <input type="datetime-local"
+                       id="validTo" required>
+            </div>
+
+        </div>
+
+        <!-- Visit Purpose -->
+        <div class="form-group">
+            <label for="purpose">Visit Purpose</label>
+            <textarea id="purpose" rows="4"
+                      maxlength="5000" required></textarea>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="form-actions">
+
+            <button type="submit" id="submitBtn"
+                    class="btn btn-primary">
+                Create Permit
+            </button>
+
+            <button type="button" id="cancelEditBtn"
+                    class="btn btn-secondary" hidden>
+                Cancel Editing
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+<!-- Visitor Permits Section -->
+<section class="card">
+
+    <h3>My Permits</h3>
+
+    <!-- Search and Filter -->
+    <div class="filter-bar">
+
+        <div class="form-group">
+            <label for="searchInput">Search</label>
+            <input type="search" id="searchInput"
+                   placeholder="Search permits...">
+        </div>
+
+        <div class="form-group">
+            <label for="statusFilter">Status</label>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="USED">Used</option>
+                <option value="EXPIRED">Expired</option>
+            </select>
+        </div>
+
+        <button type="button" id="searchBtn"
+                class="btn btn-primary">
+            Search
+        </button>
+
+        <button type="button" id="resetFilterBtn"
+                class="btn btn-secondary">
+            Reset
+        </button>
+
+    </div>
+
+    <!-- Permit Count -->
+    <p id="permitCount">Total Permits: 0</p>
+
+    <!-- Permits Table -->
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Company</th>
+                    <th>Purpose</th>
+                    <th>Valid From</th>
+                    <th>Valid To</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="permitsTableBody">
+                <!-- Permit Records Loaded by JavaScript -->
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<!-- Visitor Dashboard JavaScript -->
+<script src="{{ url_for('static', filename='js/visitor.js') }}"></script>
+
+{% endblock %}
