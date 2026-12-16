@@ -2,7 +2,7 @@
 const permitDetails = document.getElementById("permitDetails");
 
 
-// Retrieve Approved Permit Details
+// Retrieve Approved or Used Permit Details
 async function loadPermit() {
 
     clearMessage();
@@ -20,9 +20,9 @@ async function loadPermit() {
         const permit = data.permit;
 
         // Validate Permit Status
-        if (permit.status !== "APPROVED") {
+        if (permit.status !== "APPROVED" && permit.status !== "USED") {
 
-            showMessage("Only approved permits can be displayed.", "error");
+            showMessage("Only approved or used permits can be displayed.", "error");
             return;
         }
 

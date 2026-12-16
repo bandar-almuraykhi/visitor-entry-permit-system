@@ -51,7 +51,7 @@ function renderPermits(permits) {
         const row = permitsTableBody.insertRow();
         const cell = row.insertCell();
 
-        cell.colSpan = 8;
+        cell.colSpan = 9;
         cell.textContent = "No permits found.";
 
         return;
@@ -89,6 +89,10 @@ function renderPermits(permits) {
 
         statusCell.appendChild(statusBadge);
 
+        // Display Rejection Reason
+const rejectionCell = row.insertCell();
+rejectionCell.textContent = permit.rejection_reason || "-";
+
 // Permit Actions
 const actionsCell = row.insertCell();
 
@@ -121,7 +125,7 @@ cancelBtn.addEventListener("click", function () {
 
 actionsCell.appendChild(cancelBtn);
 
-} else if (permit.status === "APPROVED") {
+} else if (permit.status === "APPROVED" || permit.status === "USED") {
 
     // Create View Permit Link
     const viewLink = document.createElement("a");
@@ -216,8 +220,13 @@ permitForm.addEventListener("submit", async function (event) {
         return;
     }
 
+    // Get Current Time Rounded Down to the Minute
+    const currentTime = new Date();
+    const currentMinute = new Date(currentTime);
+    currentMinute.setSeconds(0, 0);
+
     // Validate Start Date
-    if (new Date(data.valid_from) < new Date()) {
+    if (new Date(data.valid_from) < currentMinute) {
 
         showMessage("Start date cannot be in the past.", "error");
         return;
@@ -227,6 +236,13 @@ permitForm.addEventListener("submit", async function (event) {
     if (new Date(data.valid_to) <= new Date(data.valid_from)) {
 
         showMessage("End date must be after start date.", "error");
+        return;
+    }
+
+    // Ensure the End Date Is in the Future
+    if (new Date(data.valid_to) <= currentTime) {
+
+        showMessage("End date must be in the future.", "error");
         return;
     }
 

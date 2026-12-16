@@ -62,13 +62,13 @@ def update_expired_permits():
 
     try:
 
-        # Mark Permits as Expired After Their Validity Period
+        # Expire Only Pending and Approved Permits
         cursor.execute(
             """
             UPDATE permits
             SET status = 'EXPIRED'
             WHERE valid_to <= NOW()
-            AND status != 'EXPIRED'
+            AND status IN ('PENDING', 'APPROVED')
             """
         )
 
