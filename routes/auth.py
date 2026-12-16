@@ -42,30 +42,26 @@ def register():
 
     email = email.strip().lower()
 
-     # Validate Email Format and Length
-    if len(email) > 150 or not re.fullmatch(
-        r"[^@\s]+@[^@\s]+\.[^@\s]+", email
-):
-        return error_response("Invalid email address.", 400)
-
-# Validate Password Length
-    if len(password) > 128:
-        return error_response("Password is too long.", 400)
-
+    # Validate Email Format and Length
     if len(email) > 150 or not re.fullmatch(
         r"[^@\s]+@[^@\s]+\.[^@\s]+", email
     ):
         return error_response("Invalid email address.", 400)
 
-    # Validate Password
-    if not isinstance(password, str) or len(password) < 8:
+    # Validate Password Type
+    if not isinstance(password, str):
+        return error_response("Valid password is required.", 400)
+
+    # Validate Minimum Password Length
+    if len(password) < 8:
         return error_response(
             "Password must contain at least 8 characters.", 400
         )
 
+    # Validate Maximum Password Length
     if len(password) > 128:
         return error_response("Password is too long.", 400)
-
+    
     # Hash Password
     password_hash = generate_password_hash(password)
 
