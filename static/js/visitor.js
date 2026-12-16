@@ -51,7 +51,7 @@ function renderPermits(permits) {
         const row = permitsTableBody.insertRow();
         const cell = row.insertCell();
 
-        cell.colSpan = 8;
+        cell.colSpan = 9;
         cell.textContent = "No permits found.";
 
         return;
@@ -88,6 +88,10 @@ function renderPermits(permits) {
             `status-badge status-${permit.status.toLowerCase()}`;
 
         statusCell.appendChild(statusBadge);
+        
+        // Display Rejection Reason
+const rejectionCell = row.insertCell();
+rejectionCell.textContent = permit.rejection_reason || "-";
 
 // Permit Actions
 const actionsCell = row.insertCell();

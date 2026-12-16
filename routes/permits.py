@@ -228,11 +228,14 @@ def get_permits():
 
     try:
 
-        # Select Only the Current Visitor's Permits
+           # Select Visitor Permits with Rejection Reasons
         query = """
-            SELECT *
+            SELECT permits.*, permit_reviews.rejection_reason
             FROM permits
-            WHERE user_id = %s
+            LEFT JOIN permit_reviews
+                ON permits.id = permit_reviews.permit_id
+                AND permit_reviews.decision = 'REJECTED'
+            WHERE permits.user_id = %s
         """
 
         params = [user_id]
@@ -258,7 +261,7 @@ def get_permits():
             params.append(status)
 
         # Order Permits from Newest to Oldest
-        query += " ORDER BY created_at DESC, id DESC"
+        query += " ORDER BY permits.created_at DESC, permits.id DESC"
 
         # Execute Query
         cursor.execute(query, tuple(params))
@@ -301,9 +304,16 @@ def get_permit(permit_id):
 
     try:
 
-        # Find the Requested Permit
+         # Find the Requested Permit with Rejection Reason
         cursor.execute(
-            "SELECT * FROM permits WHERE id = %s",
+            """
+            SELECT permits.*, permit_reviews.rejection_reason
+            FROM permits
+            LEFT JOIN permit_reviews
+                ON permits.id = permit_reviews.permit_id
+                AND permit_reviews.decision = 'REJECTED'
+            WHERE permits.id = %s
+            """,
             (permit_id,)
         )
 
