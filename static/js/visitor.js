@@ -220,8 +220,13 @@ permitForm.addEventListener("submit", async function (event) {
         return;
     }
 
+    // Get Current Time Rounded Down to the Minute
+    const currentTime = new Date();
+    const currentMinute = new Date(currentTime);
+    currentMinute.setSeconds(0, 0);
+
     // Validate Start Date
-    if (new Date(data.valid_from) < new Date()) {
+    if (new Date(data.valid_from) < currentMinute) {
 
         showMessage("Start date cannot be in the past.", "error");
         return;
@@ -231,6 +236,13 @@ permitForm.addEventListener("submit", async function (event) {
     if (new Date(data.valid_to) <= new Date(data.valid_from)) {
 
         showMessage("End date must be after start date.", "error");
+        return;
+    }
+
+    // Ensure the End Date Is in the Future
+    if (new Date(data.valid_to) <= currentTime) {
+
+        showMessage("End date must be in the future.", "error");
         return;
     }
 

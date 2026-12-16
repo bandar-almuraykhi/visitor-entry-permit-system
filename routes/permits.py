@@ -63,14 +63,21 @@ def validate_permit_data(data):
     except (ValueError, TypeError):
         return None, "Invalid date format. Use YYYY-MM-DD HH:MM:SS."
 
+    # Get Current Time Rounded Down to the Minute
+    current_time = datetime.now()
+    current_minute = current_time.replace(second=0, microsecond=0)
+
     # Validate Start Date
-    if valid_from < datetime.now():
+    if valid_from < current_minute:
         return None, "Start date cannot be in the past."
 
     # Validate Date Range
     if valid_to <= valid_from:
         return None, "End date must be after start date."
 
+    # Ensure the End Date Is in the Future
+    if valid_to <= current_time:
+        return None, "End date must be in the future."
     # Store Validated Dates
     validated_data["valid_from"] = valid_from
     validated_data["valid_to"] = valid_to
