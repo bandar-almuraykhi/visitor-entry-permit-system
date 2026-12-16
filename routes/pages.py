@@ -88,7 +88,7 @@ def security():
     return render_template("security.html")
 
 
-# Approved Permit Page
+# Approved or Used Permit Page
 @pages_bp.route("/permit/<int:permit_id>")
 @page_role_required("visitor")
 def permit(permit_id):
@@ -120,10 +120,10 @@ def permit(permit_id):
             abort(403)
 
         # Validate Permit Status
-        if permit["status"] != "APPROVED":
+        if permit["status"] not in ("APPROVED", "USED"):
             abort(409)
 
-        # Display Approved Permit Page
+        # Display Approved or Used Permit Page
         return render_template(
             "permit.html",
             permit_id=permit_id

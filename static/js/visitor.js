@@ -88,7 +88,7 @@ function renderPermits(permits) {
             `status-badge status-${permit.status.toLowerCase()}`;
 
         statusCell.appendChild(statusBadge);
-        
+
         // Display Rejection Reason
 const rejectionCell = row.insertCell();
 rejectionCell.textContent = permit.rejection_reason || "-";
@@ -125,7 +125,7 @@ cancelBtn.addEventListener("click", function () {
 
 actionsCell.appendChild(cancelBtn);
 
-} else if (permit.status === "APPROVED") {
+} else if (permit.status === "APPROVED" || permit.status === "USED") {
 
     // Create View Permit Link
     const viewLink = document.createElement("a");

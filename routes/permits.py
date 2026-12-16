@@ -560,10 +560,10 @@ def generate_permit_qr(permit_id):
             if permit["user_id"] != session["user_id"]:
                 return error_response("Access denied.", 403)
 
-        # Allow QR Codes Only for Approved Permits
-        if permit["status"] != "APPROVED" or not permit["permit_code"]:
+           # Allow QR Codes for Approved and Used Permits
+        if permit["status"] not in ("APPROVED", "USED") or not permit["permit_code"]:
             return error_response(
-                "QR codes are only available for approved permits.", 409
+                "QR codes are only available for approved or used permits.", 409
             )
 
         # Generate QR Code Using the Permit Code
