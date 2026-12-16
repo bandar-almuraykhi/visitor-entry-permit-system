@@ -1,24 +1,25 @@
 {% extends "base.html" %}
 
-{% block title %}Approved Permit{% endblock %}
+{% block title %}Entry Permit{% endblock %}
 
 {% block content %}
 
 <!-- Page Heading -->
 <section class="dashboard-heading">
 
-    <h2>Approved Entry Permit</h2>
+<h2>Entry Permit</h2>
 
-    <p>View your approved permit and entry code.</p>
+<p>View permit details and verification code.</p>
 
-    <a href="{{ url_for('pages.visitor') }}"
-       class="btn btn-secondary">
-        Back to Dashboard
-    </a>
+<!-- Return to Dashboard Based on User Role -->
+<a href="{{ url_for('pages.admin' if session.get('role') == 'admin' else 'pages.visitor') }}"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>
 
 </section>
 
-<!-- Approved Permit Details -->
+<!-- Permit Details -->
 <section class="card" id="permitDetails"
          data-permit-id="{{ permit_id }}" hidden>
 
@@ -49,7 +50,7 @@
 
         <p id="detailCode" class="permit-code"></p>
 
-        <p>Present this code to the security guard upon arrival.</p>
+        <p>Present this code to the security guard upon entry or exit.</p>
         
         <!-- QR Code Section -->
 <div class="qr-code-section">

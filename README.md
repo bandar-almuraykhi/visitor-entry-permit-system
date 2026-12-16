@@ -15,16 +15,19 @@ register visitor entry and exit.
 - Register and log in.
 - Create, view, search, and filter personal permits.
 - Edit and cancel pending permits.
-- View approved permits and download QR codes.
+- View rejection reasons for rejected permits.
+- View approved and used permits and download QR codes.
 
 ### Administrator
 - View, search, and filter all permits.
 - Approve or reject permit requests.
+- View approved and used permit details and QR codes.
 - View statistics and visitor activity reports.
 - Export and download CSV reports.
 
 ### Security Guard
 - Verify permits manually or by scanning QR code images.
+- Identify whether entry or exit is allowed.
 - Register visitor entry and exit.
 - Prevent invalid and duplicate entry or exit operations.
 
@@ -32,7 +35,7 @@ register visitor entry and exit.
 - Session-based authentication and role-based authorization.
 - Password hashing and input validation.
 - Unique permit codes and overlapping permit prevention.
-- Automatic permit expiration.
+- Automatic expiration of pending and approved permits.
 - Responsive frontend and REST API integration.
 
 ## Technologies
@@ -190,24 +193,30 @@ JOIN operations, and GROUP BY queries.
 
 ```text
 PENDING ──> APPROVED ──> USED
+    │           │
+    │           └─────> EXPIRED
     │
-    └─────> REJECTED
-
-Any status ──> EXPIRED (when validity ends)
+    ├─────> REJECTED
+    │
+    └─────> EXPIRED
 ```
 
 ### Business Rules
 
 - Only pending permits can be edited or cancelled.
-- The end date must be after the start date.
-- New permit requests cannot start in the past.
+- Permit requests can start in the current minute or later.
+- The end date must be after the start date and in the future.
 - Overlapping pending or approved permits are prevented.
 - Approved permits receive a unique 12-character code.
-- Rejection requires a reason.
+- Rejection requires a reason that is visible to the visitor.
+- Only pending and approved permits become expired when validity ends.
+- Used and rejected permits retain their statuses.
 - Only approved permits within their validity period allow entry.
 - The first registered entry changes the status to USED.
+- Used permits with an open entry log allow exit, even after the validity period ends.
 - Each permit supports one entry and one exit.
 - Exit requires a previously registered entry.
+- Completed visits cannot be verified for another entry or exit.
 
 ## REST API Endpoints
 
@@ -228,7 +237,7 @@ The application provides 22 REST API endpoints.
 |---|---|---|
 | GET | `/api/permits` | Visitor |
 | POST | `/api/permits` | Visitor |
-| GET | `/api/permits/<id>` | Visitor |
+| GET | `/api/permits/<id>` | Owner or Admin |
 | PUT | `/api/permits/<id>` | Visitor |
 | DELETE | `/api/permits/<id>` | Visitor |
 
@@ -311,12 +320,21 @@ instead of JSON.
 
 ## QR Code Integration
 
-QR codes are generated for approved permits and contain
-only the unique permit code.
+QR codes are available for approved and used permits and
+contain only the unique permit code.
 
-Visitors can display and download their approved permit QR codes.
+Visitors can display and download QR codes for their own
+approved and used permits.
+
+Administrators can also view permit details and download
+QR codes for approved and used permits.
+
 Security guards can upload QR code images to automatically
 extract and verify permit codes.
+
+The verification process determines whether entry or exit
+is allowed based on the permit status, validity period,
+and entry log.
 
 Manual code entry is available as an alternative.
 
@@ -353,6 +371,24 @@ The main tests included:
 - Frontend validation and network error handling.
 - Responsive layout.
 
+### Supervisor Review and Regression Testing
+
+Additional tests were performed after addressing supervisor
+feedback:
+
+- Missing and non-string registration passwords.
+- Preservation of used and rejected permit statuses.
+- Expiration of pending and approved permits.
+- Rejection reason retrieval and display.
+- Permit page and QR code access after entry.
+- Entry and exit verification based on visitor activity.
+- Exit after the permit validity period ends.
+- Administrator access to permit details and QR codes.
+- Unauthorized permit access prevention.
+- Current-minute permit creation.
+- Past date and overlapping permit rejection.
+- Immediate permit approval and entry verification.
+
 ## Git Workflow
 
 The project follows a feature-based Git workflow:
@@ -366,8 +402,8 @@ development tasks and merge completed features.
 
 ## Known Limitations
 
-- Permit expiration is updated when relevant application
-  requests are processed.
+- Expiration of pending and approved permits is updated
+  when relevant application requests are processed.
 - QR code scanning uses an external JavaScript library
   loaded through a CDN.
 - The application is configured for local development.

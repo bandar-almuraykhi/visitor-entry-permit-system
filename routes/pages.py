@@ -16,7 +16,7 @@ dashboard_routes = {
 
 
 # Protect Pages Based on User Role
-def page_role_required(role):
+def page_role_required(*roles):
 
     def decorator(func):
 
@@ -26,9 +26,9 @@ def page_role_required(role):
             # Check Authentication
             if "user_id" not in session:
                 return redirect(url_for("pages.login"))
-
+            
             # Check User Role
-            if session.get("role") != role:
+            if session.get("role") not in roles:
                 abort(403)
 
             return func(*args, **kwargs)
@@ -88,9 +88,9 @@ def security():
     return render_template("security.html")
 
 
-# Approved Permit Page
+# Approved or Used Permit Page
 @pages_bp.route("/permit/<int:permit_id>")
-@page_role_required("visitor")
+@page_role_required("visitor", "admin")
 def permit(permit_id):
 
     # Update Expired Permits
@@ -115,15 +115,15 @@ def permit(permit_id):
         if not permit:
             abort(404)
 
-        # Validate Permit Ownership
-        if permit["user_id"] != session["user_id"]:
+        # Validate Permit Ownership for Visitors
+        if session.get("role") == "visitor" and permit["user_id"] != session["user_id"]:
             abort(403)
 
         # Validate Permit Status
-        if permit["status"] != "APPROVED":
+        if permit["status"] not in ("APPROVED", "USED"):
             abort(409)
 
-        # Display Approved Permit Page
+        # Display Approved or Used Permit Page
         return render_template(
             "permit.html",
             permit_id=permit_id

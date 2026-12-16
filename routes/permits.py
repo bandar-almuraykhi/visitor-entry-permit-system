@@ -63,14 +63,21 @@ def validate_permit_data(data):
     except (ValueError, TypeError):
         return None, "Invalid date format. Use YYYY-MM-DD HH:MM:SS."
 
+    # Get Current Time Rounded Down to the Minute
+    current_time = datetime.now()
+    current_minute = current_time.replace(second=0, microsecond=0)
+
     # Validate Start Date
-    if valid_from < datetime.now():
+    if valid_from < current_minute:
         return None, "Start date cannot be in the past."
 
     # Validate Date Range
     if valid_to <= valid_from:
         return None, "End date must be after start date."
 
+    # Ensure the End Date Is in the Future
+    if valid_to <= current_time:
+        return None, "End date must be in the future."
     # Store Validated Dates
     validated_data["valid_from"] = valid_from
     validated_data["valid_to"] = valid_to
@@ -228,11 +235,14 @@ def get_permits():
 
     try:
 
-        # Select Only the Current Visitor's Permits
+           # Select Visitor Permits with Rejection Reasons
         query = """
-            SELECT *
+            SELECT permits.*, permit_reviews.rejection_reason
             FROM permits
-            WHERE user_id = %s
+            LEFT JOIN permit_reviews
+                ON permits.id = permit_reviews.permit_id
+                AND permit_reviews.decision = 'REJECTED'
+            WHERE permits.user_id = %s
         """
 
         params = [user_id]
@@ -258,7 +268,7 @@ def get_permits():
             params.append(status)
 
         # Order Permits from Newest to Oldest
-        query += " ORDER BY created_at DESC, id DESC"
+        query += " ORDER BY permits.created_at DESC, permits.id DESC"
 
         # Execute Query
         cursor.execute(query, tuple(params))
@@ -289,10 +299,10 @@ def get_permits():
 
 # Get a Specific Permit by ID
 @permits_bp.route("/<int:permit_id>", methods=["GET"])
-@role_required("visitor")
+@role_required("visitor", "admin")
 def get_permit(permit_id):
 
-    # Get Current Visitor ID
+     # Get Current User ID
     user_id = session["user_id"]
 
     # Connect to Database
@@ -301,9 +311,16 @@ def get_permit(permit_id):
 
     try:
 
-        # Find the Requested Permit
+         # Find the Requested Permit with Rejection Reason
         cursor.execute(
-            "SELECT * FROM permits WHERE id = %s",
+            """
+            SELECT permits.*, permit_reviews.rejection_reason
+            FROM permits
+            LEFT JOIN permit_reviews
+                ON permits.id = permit_reviews.permit_id
+                AND permit_reviews.decision = 'REJECTED'
+            WHERE permits.id = %s
+            """,
             (permit_id,)
         )
 
@@ -313,8 +330,8 @@ def get_permit(permit_id):
         if not permit:
             return error_response("Permit not found.", 404)
 
-        # Check Permit Ownership
-        if permit["user_id"] != user_id:
+        # Check Permit Ownership for Visitors
+        if session.get("role") == "visitor" and permit["user_id"] != user_id:
             return error_response("Access denied.", 403)
 
         # Format Date Fields
@@ -550,10 +567,10 @@ def generate_permit_qr(permit_id):
             if permit["user_id"] != session["user_id"]:
                 return error_response("Access denied.", 403)
 
-        # Allow QR Codes Only for Approved Permits
-        if permit["status"] != "APPROVED" or not permit["permit_code"]:
+           # Allow QR Codes for Approved and Used Permits
+        if permit["status"] not in ("APPROVED", "USED") or not permit["permit_code"]:
             return error_response(
-                "QR codes are only available for approved permits.", 409
+                "QR codes are only available for approved or used permits.", 409
             )
 
         # Generate QR Code Using the Permit Code

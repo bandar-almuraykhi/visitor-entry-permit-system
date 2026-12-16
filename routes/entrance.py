@@ -49,23 +49,55 @@ def verify_permit():
         if not permit:
             return error_response("Permit not found.", 404)
 
-        # Check Permit Status
-        if permit["status"] != "APPROVED":
+        # Check Approved Permits for Entry
+        if permit["status"] == "APPROVED":
+
+            current_time = datetime.now()
+
+            if current_time < permit["valid_from"]:
+                return error_response(
+                    "Permit is not valid yet.", 409
+                )
+
+            if current_time >= permit["valid_to"]:
+                return error_response(
+                    "Permit has expired.", 409
+                )
+
+            message = "Permit is valid. Entry is allowed."
+            allowed_action = "entry"
+
+        # Check Used Permits for Exit
+        elif permit["status"] == "USED":
+
+            cursor.execute(
+                """
+                SELECT id, exit_time
+                FROM entry_logs
+                WHERE permit_id = %s
+                """,
+                (permit["id"],)
+            )
+
+            entry_log = cursor.fetchone()
+
+            if not entry_log:
+                return error_response(
+                    "Visitor entry has not been registered.", 409
+                )
+
+            if entry_log["exit_time"] is not None:
+                return error_response(
+                    "Visitor has already completed the visit.", 409
+                )
+
+            message = "Visitor is inside. Exit is allowed."
+            allowed_action = "exit"
+
+        # Reject Other Permit Statuses
+        else:
             return error_response(
                 "Permit is not approved or is no longer valid.", 409
-            )
-
-        # Check Permit Validity Period
-        current_time = datetime.now()
-
-        if current_time < permit["valid_from"]:
-            return error_response(
-                "Permit is not valid yet.", 409
-            )
-
-        if current_time >= permit["valid_to"]:
-            return error_response(
-                "Permit has expired.", 409
             )
 
         # Format Date Fields
@@ -77,7 +109,8 @@ def verify_permit():
 
         # Return Successful Verification
         return success_response({
-            "message": "Permit is valid.",
+            "message": message,
+            "allowed_action": allowed_action,
             "permit": permit
         }, 200)
 
