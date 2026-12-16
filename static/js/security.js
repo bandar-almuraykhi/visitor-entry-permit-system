@@ -5,6 +5,16 @@ const permitDetails = document.getElementById("permitDetails");
 const entryBtn = document.getElementById("entryBtn");
 const exitBtn = document.getElementById("exitBtn");
 
+// Control Entry and Exit Buttons
+function setAllowedAction(action = null) {
+
+    entryBtn.disabled = action !== "entry";
+    exitBtn.disabled = action !== "exit";
+}
+
+
+// Disable Both Buttons Initially
+setAllowedAction();
 
 // Display Permit Details
 function displayPermitDetails(permit) {
@@ -29,8 +39,9 @@ async function verifyPermit() {
 
     clearMessage();
 
-    // Hide Previous Permit Details
+    // Hide Previous Permit Details and Disable Actions
     permitDetails.hidden = true;
+    setAllowedAction();
 
     // Get Permit Code
     const code = permitCode.value.trim();
@@ -63,11 +74,15 @@ async function verifyPermit() {
         // Display Permit Details
         displayPermitDetails(result.permit);
 
+        // Enable the Allowed Action
+        setAllowedAction(result.allowed_action);
+
         // Display Success Message
         showMessage(result.message, "success");
 
     } catch (error) {
 
+        setAllowedAction();
         showMessage(error.message, "error");
     }
 }
@@ -82,10 +97,11 @@ verifyForm.addEventListener("submit", function (event) {
 });
 
 
-// Hide Previous Details When the Code Changes
+// Reset Permit Details and Actions When the Code Changes
 permitCode.addEventListener("input", function () {
 
     permitDetails.hidden = true;
+    setAllowedAction();
 
     clearMessage();
 });
@@ -97,6 +113,7 @@ document.getElementById("clearBtn").addEventListener("click", function () {
     verifyForm.reset();
 
     permitDetails.hidden = true;
+    setAllowedAction();
 
     clearMessage();
 });
@@ -142,11 +159,15 @@ entryBtn.addEventListener("click", async function () {
         document.getElementById("detailStatus").textContent =
             result.status;
 
+        // Allow Exit After Successful Entry
+        setAllowedAction("exit");
+
         // Display Success Message
         showMessage(result.message, "success");
 
     } catch (error) {
 
+        setAllowedAction();
         showMessage(error.message, "error");
     }
 });
@@ -193,11 +214,13 @@ exitBtn.addEventListener("click", async function () {
         // Display Success Message
         showMessage(result.message, "success");
 
-        // Hide Previous Permit Details
+        // Hide Permit Details and Disable Actions
         permitDetails.hidden = true;
+        setAllowedAction();
 
     } catch (error) {
 
+        setAllowedAction();
         showMessage(error.message, "error");
     }
 });
@@ -210,9 +233,10 @@ qrFile.addEventListener("change", async function () {
 
     clearMessage();
 
-    // Clear Previous Permit Information
+    // Clear Previous Permit Information and Actions
     permitDetails.hidden = true;
     permitCode.value = "";
+    setAllowedAction();
 
     // Get the Selected Image
     const file = qrFile.files[0];
