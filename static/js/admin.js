@@ -128,6 +128,17 @@ if (permit.status === "PENDING") {
 
     actionsCell.appendChild(rejectBtn);
 
+} else if (permit.status === "APPROVED" || permit.status === "USED") {
+
+    // Create View Permit Link
+    const viewLink = document.createElement("a");
+
+    viewLink.href = `/permit/${permit.id}`;
+    viewLink.textContent = "View Permit";
+    viewLink.className = "btn btn-primary";
+
+    actionsCell.appendChild(viewLink);
+
 } else {
 
     actionsCell.textContent = "-";

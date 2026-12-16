@@ -9,12 +9,13 @@
 
 <h2>Entry Permit</h2>
 
-<p>View your permit details and verification code.</p>
+<p>View permit details and verification code.</p>
 
-    <a href="{{ url_for('pages.visitor') }}"
-       class="btn btn-secondary">
-        Back to Dashboard
-    </a>
+<!-- Return to Dashboard Based on User Role -->
+<a href="{{ url_for('pages.admin' if session.get('role') == 'admin' else 'pages.visitor') }}"
+   class="btn btn-secondary">
+    Back to Dashboard
+</a>
 
 </section>
 

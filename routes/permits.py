@@ -292,10 +292,10 @@ def get_permits():
 
 # Get a Specific Permit by ID
 @permits_bp.route("/<int:permit_id>", methods=["GET"])
-@role_required("visitor")
+@role_required("visitor", "admin")
 def get_permit(permit_id):
 
-    # Get Current Visitor ID
+     # Get Current User ID
     user_id = session["user_id"]
 
     # Connect to Database
@@ -323,8 +323,8 @@ def get_permit(permit_id):
         if not permit:
             return error_response("Permit not found.", 404)
 
-        # Check Permit Ownership
-        if permit["user_id"] != user_id:
+        # Check Permit Ownership for Visitors
+        if session.get("role") == "visitor" and permit["user_id"] != user_id:
             return error_response("Access denied.", 403)
 
         # Format Date Fields
